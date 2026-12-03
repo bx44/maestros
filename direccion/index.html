@@ -155,6 +155,42 @@ button.b.hoy{background:var(--navy);border-color:var(--navy);color:#fff}
 #detalle li{margin-bottom:4px;font-size:14px}
 #detalle li span{color:var(--muted);font-size:12px}
 
+/* ── secciones nuevas ── */
+h2.sec{font-family:var(--titulo);font-size:22px;font-weight:700;letter-spacing:.3px;
+     margin:22px 0 10px;padding-bottom:7px;border-bottom:2px solid var(--line-2);color:var(--ink)}
+h2.sec span{font-family:var(--fuente);font-size:13px;font-weight:600;color:var(--muted);
+     letter-spacing:.2px;margin-left:8px}
+
+/* propuestas por autorizar */
+.lote{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);
+     border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.lote h3{font-family:var(--titulo);font-size:19px;margin:0 0 2px;letter-spacing:.3px}
+.lote .de{font-size:13px;color:var(--muted);margin-bottom:9px}
+.lote ol{margin:0 0 12px;padding-left:20px}
+.lote li{font-size:15px;margin-bottom:5px}
+.lote li i{display:block;font-style:normal;font-size:12.5px;color:var(--muted)}
+.lote .bot{display:flex;gap:8px;flex-wrap:wrap}
+.lote .bot button{flex:1 1 140px;min-height:42px;border-radius:9px;cursor:pointer;
+     font:inherit;font-weight:800;font-size:14px}
+.b-si{background:var(--navy);color:#fff;border:0}
+.b-no{background:transparent;color:var(--mal);border:1px solid var(--mal)}
+.b-si:disabled,.b-no:disabled{opacity:.45;cursor:default}
+.lote input.nota{width:100%;margin-top:9px;font:inherit;padding:10px 12px;
+     border:1px solid var(--line-2);border-radius:9px;background:var(--bg);color:var(--ink)}
+
+/* planeación de la próxima semana */
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+     margin-bottom:12px;overflow:hidden}
+.plan .fila{align-items:flex-start}
+.ses{display:inline-flex;flex-direction:column;align-items:center;gap:1px;
+     border-radius:8px;padding:5px 9px;min-width:62px;border:1px solid transparent}
+.ses b{font-size:14px;font-weight:800;line-height:1.1}
+.ses i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;opacity:.8}
+.ses.si{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.ses.no{background:var(--mal-bg);color:var(--mal);border-color:var(--mal)}
+.ses.na{background:var(--nulo);color:var(--muted);border-color:var(--line-2)}
+.tiraSes{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 300px;min-width:0}
+
 /* ── notas ── */
 .nota{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--raro);
       border-radius:12px;padding:12px 15px;margin-bottom:10px;font-size:14px}
@@ -233,8 +269,12 @@ select,input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--li
 
     <div id="cuerpo" hidden>
       <div class="kpis" id="kpis"></div>
+      <div id="avisoAut" class="err" hidden></div>
+      <div id="autorizar"></div>
+      <h2 class="sec" id="tituloSemana">Esta semana</h2>
       <div id="detalle" hidden></div>
       <div id="bloques"></div>
+      <div id="proxima"></div>
       <div id="notas"></div>
       <div class="leyenda">
         <span><i style="background:var(--ok-bg);border-color:var(--ok)"></i>Registrada</span>
@@ -385,6 +425,9 @@ select,input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--li
         '</div>' + filas + '</div>';
     }).join('');
     $('bloques').innerHTML = html;
+    $('tituloSemana').innerHTML = 'Esta semana <span>' + esc(d.semana.etiqueta) + '</span>';
+    pintarAutorizar(d.autorizar);
+    pintarProxima(d.proxima);
 
     Array.prototype.forEach.call(document.querySelectorAll('.cel'), function(b){
       b.onclick = function(){ verCelda(+b.dataset.g, +b.dataset.m, +b.dataset.c, b); };
@@ -414,6 +457,86 @@ select,input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--li
     }
     $('notas').innerHTML = notas;
     $('detalle').hidden = true;
+  }
+
+  // ── lo que falta autorizar ──────────────────────
+  function pintarAutorizar(a){
+    if(!a || !a.lotes || !a.lotes.length){
+      $('autorizar').innerHTML = a
+        ? '<h2 class="sec">Por autorizar <span>nada pendiente</span></h2>'
+        : '';
+      return;
+    }
+    $('autorizar').innerHTML =
+      '<h2 class="sec">Por autorizar <span>' + a.total +
+      (a.total === 1 ? ' clase propuesta' : ' clases propuestas') + '</span></h2>' +
+      a.lotes.map(function(l){
+        var donde = l.despues ? 'después de la sesión ' + l.despues : 'al principio del temario';
+        return '<div class="lote" data-lote="' + esc(l.lote) + '">' +
+          '<h3>' + esc(l.materia) + '</h3>' +
+          '<div class="de">' + esc(l.maestro) + ' · ' + esc(l.fecha) + ' · ' +
+          l.sesiones.length + (l.sesiones.length === 1 ? ' clase, ' : ' clases, ') + donde + '</div>' +
+          '<ol>' + l.sesiones.map(function(x){
+            return '<li>' + esc(x.tema) +
+              (x.objetivo ? '<i>Objetivo: ' + esc(x.objetivo) + '</i>' : '') +
+              (x.tarea ? '<i>Tarea: ' + esc(x.tarea) + '</i>' : '') + '</li>';
+          }).join('') + '</ol>' +
+          '<div class="bot"><button class="b-si" type="button">Autorizar</button>' +
+          '<button class="b-no" type="button">Rechazar</button></div>' +
+          '<input class="nota" type="text" hidden placeholder="¿Por qué? El maestro lo va a leer">' +
+          '</div>';
+      }).join('');
+
+    Array.prototype.forEach.call($('autorizar').querySelectorAll('.lote'), function(caja){
+      var lote = caja.dataset.lote, nota = caja.querySelector('.nota');
+      var si = caja.querySelector('.b-si'), no = caja.querySelector('.b-no');
+      si.onclick = function(){ resolver(caja, lote, 'Autorizada', ''); };
+      no.onclick = function(){
+        if(nota.hidden){ nota.hidden = false; nota.focus(); no.textContent = 'Confirmar rechazo'; return; }
+        resolver(caja, lote, 'Rechazada', nota.value.trim());
+      };
+    });
+  }
+
+  function resolver(caja, lote, decision, nota){
+    Array.prototype.forEach.call(caja.querySelectorAll('button'), function(b){ b.disabled = true; });
+    $('avisoAut').hidden = true;
+    api('resolverPropuestas', [{ token: token, lote: lote, decision: decision, nota: nota }])
+      .then(function(){ cargar(semana); })
+      .catch(function(e){
+        Array.prototype.forEach.call(caja.querySelectorAll('button'), function(b){ b.disabled = false; });
+        $('avisoAut').textContent = e.message; $('avisoAut').hidden = false;
+      });
+  }
+
+  // ── planeación de la semana que viene ───────────
+  function pintarProxima(p){
+    if(!p){ $('proxima').innerHTML = ''; return; }
+    var k = p.kpi;
+    var resumen = k.clases
+      ? k.conPlan + ' de ' + k.clases + ' clases ya tienen sesión planeada'
+      : 'no hay clases programadas';
+    $('proxima').innerHTML =
+      '<h2 class="sec">La semana que viene <span>' + esc(p.etiqueta) + ' · ' + resumen + '</span></h2>' +
+      (k.sinPlan ? '<div class="nota" style="border-left-color:var(--mal)"><h3 style="color:var(--mal)">' +
+        k.sinPlan + (k.sinPlan === 1 ? ' clase sin planear' : ' clases sin planear') + '</h3>' +
+        '<p style="margin:0;color:var(--ink-2)">Al temario de esas materias ya no le quedan sesiones. El maestro tiene que proponerlas desde su app.</p></div>' : '') +
+      p.maestros.map(function(g){
+        return '<div class="plan"><div class="mcab"><h2>' + esc(g.maestro) + '</h2>' +
+          '<span class="pill ' + (g.sinPlan ? (g.conPlan ? 'a' : 'r') : 'v') + '">' +
+          g.conPlan + ' de ' + g.clases + ' planeadas</span></div>' +
+          g.materias.map(function(m){
+            return '<div class="fila"><div class="nom"><b>' + esc(m.materia) + '</b>' +
+              '<small>' + (m.soloAsistencia ? 'solo asistencia, no lleva temario'
+                  : (m.ultima ? 'el temario llega a la sesión ' + m.ultima : 'sin temario')) + '</small></div>' +
+              '<div class="tiraSes">' + m.slots.map(function(s){
+                var cl = s.planeada === null ? 'na' : (s.planeada ? 'si' : 'no');
+                var tit = s.planeada === null ? 'No lleva temario' : (s.planeada ? s.tema : 'Sin planear');
+                return '<span class="ses ' + cl + '" title="' + esc(tit) + '">' +
+                  '<b>' + (s.sesion ? 'S' + s.sesion : '·') + '</b><i>' + esc(s.dia) + ' ' + esc(s.etiqueta.split(' ')[0]) + '</i></span>';
+              }).join('') + '</div></div>';
+          }).join('') + '</div>';
+      }).join('');
   }
 
   function tile(et, n, u, pie, alerta){
