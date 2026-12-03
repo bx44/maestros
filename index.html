@@ -316,6 +316,9 @@
       <div class="card" id="card-sesion" style="padding-bottom:12px">
         <label for="sel-sesion">Sesión</label>
         <select id="sel-sesion"></select>
+        <label for="inp-fecha" style="margin-top:10px">Día en que se dio la clase</label>
+        <input id="inp-fecha" type="date">
+        <div id="nota-fecha" style="margin-top:-6px;font-size:12.5px;color:#8A6629"></div>
         <div class="acciones">
           <button id="btn-corregir">Corregir un registro</button>
           <button id="btn-agregar">Insertar sesión</button>
@@ -462,7 +465,7 @@ function $(id){ return document.getElementById(id); }
 // ================= CONEXIÓN CON EL SHEET =================
 // El URL y la clave viven en config.js, que no se reemplaza al actualizar.
 
-var VERSION_APP = 'v14';
+var VERSION_APP = 'v16';
 
 var OFFLINE = ['registrarSesion', 'registrarCalificaciones'];
 
@@ -864,6 +867,36 @@ function pintarProgreso(){
   $('prog-texto').textContent = hechas+' de '+total+' sesiones dadas · faltan '+(total-hechas);
 }
 
+// ---- día de la clase (puede no ser hoy si el maestro se está poniendo al corriente)
+function hoyISO(){
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+}
+function ponerHoy(){
+  var i = $('inp-fecha');
+  if(!i) return;
+  i.max = hoyISO();
+  i.value = hoyISO();
+  notaFecha();
+}
+function notaFecha(){
+  var i = $('inp-fecha'), nota = $('nota-fecha');
+  if(!i || !nota) return;
+  if(!i.value || i.value === hoyISO()){ nota.textContent = ''; return; }
+  var p = i.value.split('-');
+  var f = new Date(+p[0], +p[1]-1, +p[2], 12);
+  var DS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  nota.textContent = 'Se guardará como clase del ' + DS[f.getDay()] + ' ' + f.getDate() + '. '
+                   + 'El sistema deja anotado que la capturaste hoy.';
+}
+/** ISO al mediodía: así no se recorre un día al cambiar de zona horaria. */
+function fechaClase(){
+  var i = $('inp-fecha');
+  if(!i || !i.value) return new Date().toISOString();
+  var p = i.value.split('-');
+  return new Date(+p[0], +p[1]-1, +p[2], 12, 0, 0).toISOString();
+}
+
 function pintarSesiones(){
   var d = S.datos, s = $('sel-sesion');
   if(!d.temario.length){
@@ -877,6 +910,8 @@ function pintarSesiones(){
   });
   s.value = d.siguiente || d.temario[d.temario.length-1].sesion;
   s.onchange = function(){ S.forzar = false; aviso('aviso-clase','',''); pintarPlan(Number(this.value)); pintarBarra(); };
+  ponerHoy();
+  $('inp-fecha').onchange = function(){ S.forzar = false; notaFecha(); };
   pintarPlan(Number(s.value));
 }
 
@@ -1338,7 +1373,7 @@ function guardarSesion(forzar){
   }).withFailureHandler(function(e){
     libera('Registrar sesión'); aviso('aviso-clase','err', e.message);
   }).registrarSesion({
-    token:S.token, clave:S.clave, sesion:$('sel-sesion').value || 0, fecha:new Date().toISOString(),
+    token:S.token, clave:S.clave, sesion:$('sel-sesion').value || 0, fecha:fechaClase(),
     impartido:impartido, cubrio:S.cubrio, tarea:$('inp-tarea').value.trim(),
     obs:$('inp-obs').value.trim(), asistencia:lista, forzar:forzar
   });
@@ -1369,7 +1404,7 @@ function guardarLista(forzar){
   }).withFailureHandler(function(e){
     libera('Guardar pase de lista'); aviso('aviso-clase','err', e.message);
   }).registrarAsistencia({
-    token:S.token, clave:S.clave, fecha:new Date().toISOString(),
+    token:S.token, clave:S.clave, fecha:fechaClase(),
     asistencia:lista, forzar:forzar
   });
 }
