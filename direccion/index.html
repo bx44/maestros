@@ -60,7 +60,7 @@ header{background:var(--navy);color:#fff;
        margin-top:calc(-1 * env(safe-area-inset-top,0px));
        padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:18px}
 .hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.escudo{width:40px;height:48px;flex:none}
+.escudo{width:44px;height:auto;flex:none;display:block}
 .hd h1{font-family:var(--titulo);font-size:27px;font-weight:700;letter-spacing:.4px;
        margin:0;text-wrap:balance}
 .hd .eyebrow{font-family:var(--titulo);font-size:13px;font-weight:600;letter-spacing:3.4px;
@@ -186,10 +186,7 @@ select,input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--li
 
 <header class="gutter">
   <div class="wrap hd">
-    <svg class="escudo" viewBox="0 0 60 72" aria-hidden="true">
-      <path d="M30 2 56 9v33c0 15-13 24-26 28C17 66 4 57 4 42V9z" fill="none" stroke="#fff" stroke-width="3.4"/>
-      <path d="M30 14v44M14 24h32" stroke="#fff" stroke-width="2.6" opacity=".55"/>
-    </svg>
+    <img class="escudo" src="../shield-white.png" alt="Metivta Or Barak">
     <div class="sp">
       <p class="eyebrow">Metivta Or Barak</p>
       <h1>Cumplimiento semanal</h1>
