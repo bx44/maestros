@@ -322,7 +322,7 @@ select,input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--li
       $('cargando').hidden = true;
       var m = e.message || '';
       if(/no permitida|cumplimientoSemana/i.test(m)){
-        m = 'El script todavía no tiene este tablero. Pega el Codigo-API.gs v15 en Apps Script y vuelve a publicar la implementación (misma, “Nueva versión”).';
+        m = 'El script todavía no tiene este tablero. Pega el Codigo-API.gs v18 en Apps Script, guarda, y después publica: Implementar → Administrar implementaciones → el lápiz → Versión: Nueva versión → Implementar. Guardar no basta.';
       } else if(/sesión|PIN|válida|venció/i.test(m)){ salir(); return; }
       $('errPanel').textContent = m; $('errPanel').hidden = false;
     }).then(function(){
