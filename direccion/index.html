@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cumplimiento semanal &middot; Or Barak</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Rejilla semanal: una fila por clase, seis columnas (domingo a viernes).
+   La celda es la unidad de información; todo lo demás la enmarca. */
+:root{
+  --navy:#29235C; --navy-2:#3A3380; --gold:#C99B52; --gold-ink:#8A6629;
+  --bg:#F7F6FA; --panel:#FFFFFF; --ink:#1D1E2B; --ink-2:#55566B; --muted:#8A8B9E;
+  --line:#E4E3EC; --line-2:#CFCEDC;
+  --ok:#2E7D5B; --ok-bg:#DFF0E7;
+  --mal:#B03A2E; --mal-bg:#F8E0DC;
+  --raro:#9A6B12; --raro-bg:#FBEED5;
+  --nulo:#EDECF3;
+  --fuente:'Mulish',system-ui,-apple-system,Segoe UI,sans-serif;
+  --titulo:'Barlow Condensed','Mulish',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --navy:#1B1738; --navy-2:#2B2560; --gold:#D8AC68; --gold-ink:#E2BC80;
+  --bg:#13121C; --panel:#1C1B29; --ink:#ECEBF4; --ink-2:#B4B3C6; --muted:#7E7D93;
+  --line:#2C2B3D; --line-2:#3C3B52;
+  --ok:#6FCB9F; --ok-bg:#1B3A2C;
+  --mal:#F08C7C; --mal-bg:#45201B;
+  --raro:#E0B45E; --raro-bg:#3D3115;
+  --nulo:#262536;
+  color-scheme:dark;
+} }
+:root[data-theme="dark"]{
+  --navy:#1B1738; --navy-2:#2B2560; --gold:#D8AC68; --gold-ink:#E2BC80;
+  --bg:#13121C; --panel:#1C1B29; --ink:#ECEBF4; --ink-2:#B4B3C6; --muted:#7E7D93;
+  --line:#2C2B3D; --line-2:#3C3B52;
+  --ok:#6FCB9F; --ok-bg:#1B3A2C;
+  --mal:#F08C7C; --mal-bg:#45201B;
+  --raro:#E0B45E; --raro-bg:#3D3115;
+  --nulo:#262536;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fuente);
+     font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
+     z-index:10;background:var(--navy)}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));
+        padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* ── encabezado ── */
+header{background:var(--navy);color:#fff;
+       margin-top:calc(-1 * env(safe-area-inset-top,0px));
+       padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:18px}
+.hd{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.escudo{width:40px;height:48px;flex:none}
+.hd h1{font-family:var(--titulo);font-size:27px;font-weight:700;letter-spacing:.4px;
+       margin:0;text-wrap:balance}
+.hd .eyebrow{font-family:var(--titulo);font-size:13px;font-weight:600;letter-spacing:3.4px;
+       text-transform:uppercase;color:var(--gold);margin:0 0 1px}
+.hd .sp{flex:1 1 auto;min-width:0}
+.quien{font-size:13px;color:#A9A3D0}
+.quien button{background:none;border:0;color:#A9A3D0;text-decoration:underline;
+       cursor:pointer;font:inherit;padding:0 0 0 8px}
+
+/* ── navegación de semana ── */
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+     padding-block:14px;border-bottom:1px solid var(--line)}
+.nav .sem{font-family:var(--titulo);font-size:21px;font-weight:700;letter-spacing:.4px;
+     flex:1 1 auto;min-width:0}
+.nav .sem small{display:block;font-family:var(--fuente);font-size:12px;font-weight:600;
+     letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+button.b{font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line-2);
+     background:var(--panel);color:var(--ink);border-radius:9px;padding:8px 13px}
+button.b:hover{border-color:var(--navy-2)}
+button.b:disabled{opacity:.38;cursor:default}
+button.b.hoy{background:var(--navy);border-color:var(--navy);color:#fff}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ── KPIs ── */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-block:16px}
+@media (max-width:620px){ .kpis{grid-template-columns:repeat(2,1fr)} }
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-width:0}
+.kpi .et{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+.kpi .n{font-family:var(--titulo);font-size:38px;font-weight:700;line-height:1.05;margin-top:3px}
+.kpi .n span{font-size:19px;color:var(--muted);font-weight:600}
+.kpi .pie{font-size:12px;color:var(--ink-2);margin-top:3px;min-height:1.2em}
+.kpi.alerta{border-color:var(--mal);background:var(--mal-bg)}
+.kpi.alerta .n,.kpi.alerta .pie{color:var(--mal)}
+
+/* ── bloque de maestro ── */
+.maestro{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+     margin-bottom:12px;overflow:hidden}
+.mcab{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+     padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(var(--bg),var(--panel))}
+.mcab h2{font-family:var(--titulo);font-size:20px;font-weight:700;margin:0;letter-spacing:.3px;flex:1 1 auto;min-width:0}
+.pill{font-size:12px;font-weight:800;letter-spacing:.3px;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.pill.v{background:var(--ok-bg);color:var(--ok)}
+.pill.r{background:var(--mal-bg);color:var(--mal)}
+.pill.a{background:var(--raro-bg);color:var(--raro)}
+.pill.n{background:var(--nulo);color:var(--muted)}
+
+.fila{display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.fila:first-child{border-top:0}
+.nom{flex:1 1 190px;min-width:0}
+.nom b{display:block;font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nom small{color:var(--muted);font-size:11.5px;letter-spacing:.2px}
+.nom small.sinh{color:var(--raro);font-weight:700}
+.tira{display:flex;gap:4px;flex:none}
+.cel{position:relative;width:38px;height:34px;border-radius:7px;border:1px solid transparent;cursor:pointer;
+     display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;
+     background:var(--nulo);color:var(--muted);padding:0;font-family:var(--fuente)}
+.cel[data-e="dada"]{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.cel[data-e="falta"]{background:var(--mal-bg);color:var(--mal);border-color:var(--mal)}
+.cel[data-e="fuera"]{background:var(--raro-bg);color:var(--raro);border-color:var(--raro)}
+.cel[data-e="porVenir"]{background:transparent;border:1px dashed var(--line-2);color:var(--muted)}
+.cel[data-e="bloqueado"]{background:repeating-linear-gradient(135deg,var(--nulo),var(--nulo) 4px,transparent 4px,transparent 8px)}
+.cel[data-e="libre"]{background:transparent;color:transparent}
+.cel.sel{outline:2px solid var(--navy-2);outline-offset:1px}
+.cel[data-tarde]::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;
+     border-radius:50%;background:var(--raro);box-shadow:0 0 0 1px var(--panel)}
+.marca{flex:none;text-align:right;min-width:92px;font-size:13px;color:var(--ink-2)}
+.marca b{font-size:15px;color:var(--ink)}
+@media (max-width:560px){
+  .fila{gap:8px;position:relative}
+  .nom{flex:1 1 100%;padding-right:78px}
+  .tira{flex:1 1 100%}
+  .cel{width:auto;flex:1 1 0;min-width:0}
+  .marca{position:absolute;top:9px;right:14px;min-width:0}
+}
+
+/* ── encabezado de días ── */
+.dias{display:flex;gap:12px;align-items:flex-end;padding:0 14px 8px;font-size:11px}
+.dias .sp{flex:1 1 190px;min-width:0}
+.dias .tira span{width:38px;text-align:center;font-weight:700;letter-spacing:.6px;
+     text-transform:uppercase;color:var(--muted);display:block}
+.dias .tira span i{display:block;font-style:normal;font-weight:600;color:var(--line-2);font-size:10px}
+.dias .sp2{min-width:92px}
+@media (max-width:560px){ .dias .sp{flex:1 1 100%;display:none} .dias .sp2{display:none}
+  .dias .tira{flex:1 1 auto} .dias .tira span{width:auto;flex:1 1 0} }
+
+/* ── detalle ── */
+#detalle{background:var(--panel);border:1px solid var(--navy-2);border-left:4px solid var(--gold);
+     border-radius:12px;padding:13px 15px;margin-bottom:14px}
+#detalle h3{font-family:var(--titulo);font-size:18px;margin:0 0 2px;letter-spacing:.3px}
+#detalle .meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+#detalle ul{margin:0;padding-left:18px}
+#detalle li{margin-bottom:4px;font-size:14px}
+#detalle li span{color:var(--muted);font-size:12px}
+
+/* ── notas ── */
+.nota{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--raro);
+      border-radius:12px;padding:12px 15px;margin-bottom:10px;font-size:14px}
+.nota h3{font-family:var(--titulo);font-size:17px;margin:0 0 4px;letter-spacing:.3px;color:var(--raro)}
+.nota ul{margin:4px 0 0;padding-left:18px}
+.leyenda{display:flex;flex-wrap:wrap;gap:12px;padding-block:14px 28px;font-size:12px;color:var(--ink-2)}
+.leyenda i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-3px;
+     margin-right:5px;border:1px solid transparent}
+
+/* ── entrada ── */
+#puerta{max-width:380px;margin:0 auto;padding-block:40px}
+#puerta .caja{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+#puerta h2{font-family:var(--titulo);font-size:23px;margin:0 0 4px}
+#puerta p{color:var(--ink-2);font-size:13.5px;margin:0 0 16px}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+     color:var(--muted);margin-bottom:5px}
+select,input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line-2);
+     border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:14px}
+#puerta button{width:100%;background:var(--navy);color:#fff;border:0;border-radius:10px;
+     padding:13px;font:inherit;font-weight:800;cursor:pointer}
+.err{background:var(--mal-bg);color:var(--mal);border-radius:10px;padding:10px 12px;
+     font-size:13.5px;font-weight:600;margin-bottom:14px}
+.avanzado{margin-top:14px;font-size:12px;color:var(--muted)}
+.avanzado summary{cursor:pointer}
+.cargando{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="gutter">
+  <div class="wrap hd">
+    <svg class="escudo" viewBox="0 0 60 72" aria-hidden="true">
+      <path d="M30 2 56 9v33c0 15-13 24-26 28C17 66 4 57 4 42V9z" fill="none" stroke="#fff" stroke-width="3.4"/>
+      <path d="M30 14v44M14 24h32" stroke="#fff" stroke-width="2.6" opacity=".55"/>
+    </svg>
+    <div class="sp">
+      <p class="eyebrow">Metivta Or Barak</p>
+      <h1>Cumplimiento semanal</h1>
+    </div>
+    <div class="quien" id="quien" hidden></div>
+  </div>
+</header>
+
+<main class="gutter"><div class="wrap">
+
+  <section id="puerta" hidden>
+    <div class="caja">
+      <h2>Entra con tu PIN</h2>
+      <p>Este tablero es de dirección: compara el horario contra lo que los maestros registraron.</p>
+      <div id="errLogin" class="err" hidden></div>
+      <label for="maestro">Maestro</label>
+      <select id="maestro"><option>Cargando…</option></select>
+      <label for="pin">PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="····">
+      <button id="btnEntrar" type="button">Entrar</button>
+      <details class="avanzado">
+        <summary>Conexión</summary>
+        <div style="margin-top:10px">
+          <label for="url">URL del script</label>
+          <input id="url" type="url" spellcheck="false">
+          <label for="key">Clave de la app</label>
+          <input id="key" type="text" spellcheck="false">
+          <button class="b" type="button" id="btnGuardar" style="width:100%">Guardar conexión</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="nav">
+      <button class="b" type="button" id="prev" aria-label="Semana anterior">◀</button>
+      <button class="b" type="button" id="next" aria-label="Semana siguiente">▶</button>
+      <div class="sem"><small id="semEt">Semana</small><span id="semTx">—</span></div>
+      <button class="b hoy" type="button" id="hoy">Esta semana</button>
+    </div>
+
+    <div id="errPanel" class="err" hidden></div>
+    <div id="cargando" class="cargando">Leyendo el Sheet…</div>
+
+    <div id="cuerpo" hidden>
+      <div class="kpis" id="kpis"></div>
+      <div id="detalle" hidden></div>
+      <div id="bloques"></div>
+      <div id="notas"></div>
+      <div class="leyenda">
+        <span><i style="background:var(--ok-bg);border-color:var(--ok)"></i>Registrada</span>
+        <span><i style="background:var(--mal-bg);border-color:var(--mal)"></i>Tocaba y no hay registro</span>
+        <span><i style="background:var(--raro-bg);border-color:var(--raro)"></i>Registrada fuera de horario</span>
+        <span><i style="background:var(--nulo)"></i>No tocaba</span>
+        <span><i style="border:1px dashed var(--line-2)"></i>Aún no llega</span>
+        <span><i style="background:var(--raro);border-radius:50%;width:9px;height:9px"></i>Capturada días después</span>
+      </div>
+    </div>
+  </section>
+
+</div></main>
+
+<script src="../config.js"></script>
+<script>
+(function(){
+  // Comparte config.js con la app de maestros: un solo lugar que actualizar.
+  var URL_DEF = (typeof API_URL !== 'undefined') ? API_URL : '';
+  var KEY_DEF = (typeof APP_KEY !== 'undefined') ? APP_KEY : '';
+  var $ = function(id){ return document.getElementById(id); };
+
+  function leer(k, def){ try { return window.localStorage.getItem(k) || def; } catch(e){ return def; } }
+  function escribir(k, v){ try { window.localStorage.setItem(k, v); } catch(e){} }
+  function borrar(k){ try { window.localStorage.removeItem(k); } catch(e){} }
+
+  var API = leer('ob_url', URL_DEF), KEY = leer('ob_key', KEY_DEF);
+  var token = leer('ob_tok_dir', ''), semana = '', datos = null, sel = null;
+
+  function api(fn, args){
+    return fetch(API, { method:'POST', body: JSON.stringify({ key:KEY, fn:fn, args:args }) })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(!d.ok) throw new Error(d.error || 'Error del servidor'); return d.res; });
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  // ── entrada ─────────────────────────────────────────
+  function abrirPuerta(msg){
+    $('panel').hidden = true; $('quien').hidden = true; $('puerta').hidden = false;
+    $('url').value = API; $('key').value = KEY;
+    if(msg){ $('errLogin').textContent = msg; $('errLogin').hidden = false; }
+    api('listaMaestros', []).then(function(l){
+      $('maestro').innerHTML = l.map(function(m){
+        return '<option>' + esc(typeof m === 'string' ? m : (m.nombre || m)) + '</option>'; }).join('');
+    }).catch(function(e){
+      $('maestro').innerHTML = '<option>No pude leer la lista</option>';
+      $('errLogin').textContent = 'No conecté con el script: ' + e.message;
+      $('errLogin').hidden = false;
+    });
+  }
+  $('btnGuardar').onclick = function(){
+    API = $('url').value.trim(); KEY = $('key').value;
+    escribir('ob_url', API); escribir('ob_key', KEY);
+    $('errLogin').hidden = true; abrirPuerta('');
+  };
+  $('btnEntrar').onclick = function(){
+    var b = $('btnEntrar'); b.disabled = true; b.textContent = 'Entrando…';
+    api('entrar', [$('maestro').value, $('pin').value]).then(function(s){
+      token = s.token; escribir('ob_tok_dir', token); escribir('ob_quien', s.maestro);
+      $('puerta').hidden = true; arranca();
+    }).catch(function(e){
+      $('errLogin').textContent = e.message; $('errLogin').hidden = false;
+    }).then(function(){ b.disabled = false; b.textContent = 'Entrar'; });
+  };
+  $('pin').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('btnEntrar').click(); });
+
+  function salir(){ borrar('ob_tok_dir'); token = ''; abrirPuerta(''); }
+
+  // ── carga ───────────────────────────────────────────
+  function arranca(){
+    $('panel').hidden = false;
+    $('quien').hidden = false;
+    $('quien').innerHTML = esc(leer('ob_quien','')) + '<button type="button" id="btnSalir">salir</button>';
+    $('btnSalir').onclick = salir;
+    cargar(semana);
+  }
+
+  function cargar(iso){
+    $('cargando').hidden = false; $('cuerpo').hidden = true; $('errPanel').hidden = true;
+    $('prev').disabled = $('next').disabled = $('hoy').disabled = true;
+    api('cumplimientoSemana', [token, iso || '']).then(function(d){
+      datos = d; semana = d.semana.ini; sel = null; pintar();
+    }).catch(function(e){
+      $('cargando').hidden = true;
+      var m = e.message || '';
+      if(/no permitida|cumplimientoSemana/i.test(m)){
+        m = 'El script todavía no tiene este tablero. Pega el Codigo-API.gs v15 en Apps Script y vuelve a publicar la implementación (misma, “Nueva versión”).';
+      } else if(/sesión|PIN|válida|venció/i.test(m)){ salir(); return; }
+      $('errPanel').textContent = m; $('errPanel').hidden = false;
+    }).then(function(){
+      $('prev').disabled = $('next').disabled = false;
+      $('hoy').disabled = !!(datos && datos.semana.esActual);
+    });
+  }
+  $('prev').onclick = function(){ if(datos) cargar(datos.semana.anterior); };
+  $('next').onclick = function(){ if(datos) cargar(datos.semana.siguiente); };
+  $('hoy').onclick  = function(){ cargar(''); };
+
+  // ── pintar ──────────────────────────────────────────
+  function pct(n){ return n === null || n === undefined ? '—' : n + '%'; }
+  function clase(p){ return p === null ? 'n' : p >= 85 ? 'v' : p >= 50 ? 'a' : 'r'; }
+
+  function pintar(){
+    var d = datos;
+    $('semTx').textContent = d.semana.etiqueta;
+    $('semEt').textContent = d.semana.esActual ? 'Esta semana' : 'Semana del';
+    $('cargando').hidden = true; $('cuerpo').hidden = false;
+
+    var k = d.kpi;
+    var faltaTxt = k.faltantes === 0 ? 'Nada pendiente' :
+      k.faltantes + (k.faltantes === 1 ? ' clase sin bitácora' : ' clases sin bitácora');
+    $('kpis').innerHTML =
+      tile('Clases del horario', k.plan, '', 'Hasta hoy, sin contar días sin clases') +
+      tile('Registradas a tiempo', k.enPlan, '', [
+        k.fuera ? '+' + k.fuera + ' fuera de horario' : '',
+        k.tarde ? k.tarde + ' capturadas días después' : ''
+      ].filter(Boolean).join(' · ')) +
+      tile('Cumplimiento', pct(k.pct), '', faltaTxt, k.pct !== null && k.pct < 50) +
+      tile('Asistencia', pct(k.asisPct), '', k.asisT ? (k.asisP + ' de ' + k.asisT + ' pases · ' + k.retardos + ' retardos') : 'Nadie pasó lista');
+
+    // encabezado de días + bloques
+    var cab = '<div class="dias"><span class="sp"></span><span class="tira">' +
+      d.semana.dias.map(function(x){
+        return '<span>' + esc(x.corto) + '<i>' + esc(x.etiqueta.split(' ')[0]) + '</i></span>'; }).join('') +
+      '</span><span class="sp2"></span></div>';
+
+    var html = cab + d.maestros.map(function(g, gi){
+      var filas = g.materias.map(function(m, mi){
+        var tira = m.celdas.map(function(c, ci){
+          var t = c.sesiones.length ? String(c.sesiones.length) : '';
+          if(c.estado === 'falta') t = '!';
+          return '<button class="cel" type="button" data-e="' + c.estado + '"' + (c.tarde ? ' data-tarde="1"' : '') +
+                 ' data-g="' + gi + '" data-m="' + mi + '" data-c="' + ci + '"' +
+                 ' aria-label="' + esc(m.materia + ' ' + d.semana.dias[ci].dia) + '">' + t + '</button>';
+        }).join('');
+        var marca = m.conHorario
+          ? '<b>' + m.enPlan + '/' + m.plan + '</b>' + (m.asisT ? ' · ' + Math.round(m.asisP / m.asisT * 100) + '%' : '')
+          : '<b>' + m.dadas + '</b> <span style="font-size:12px">dadas</span>';
+        return '<div class="fila"><div class="nom"><b>' + esc(m.materia) + '</b>' +
+          (m.conHorario ? '<small>' + esc(m.horario) + ' · ' + m.inscritos + ' alumnos</small>'
+                        : '<small class="sinh">sin horario capturado · ' + m.inscritos + ' alumnos</small>') +
+          '</div><div class="tira">' + tira + '</div><div class="marca">' + marca + '</div></div>';
+      }).join('');
+      return '<div class="maestro"><div class="mcab"><h2>' + esc(g.maestro) + '</h2>' +
+        '<span class="pill ' + clase(g.pct) + '">' + g.enPlan + ' de ' + g.plan + ' clases</span>' +
+        (g.asisT ? '<span class="pill n">asistencia ' + Math.round(g.asisP / g.asisT * 100) + '%</span>' : '') +
+        '</div>' + filas + '</div>';
+    }).join('');
+    $('bloques').innerHTML = html;
+
+    Array.prototype.forEach.call(document.querySelectorAll('.cel'), function(b){
+      b.onclick = function(){ verCelda(+b.dataset.g, +b.dataset.m, +b.dataset.c, b); };
+    });
+
+    // notas
+    var notas = '';
+    if(d.sinHorario.length){
+      notas += '<div class="nota"><h3>' + d.sinHorario.length + ' materias sin horario</h3>' +
+        '<p style="margin:0;color:var(--ink-2)">Mientras no estén en la hoja Horario, lo que estos maestros registren no cuenta como clase cumplida y aparece en ámbar.</p><ul>' +
+        d.sinHorario.map(function(x){ return '<li>' + esc(x.materia) + ' <span style="color:var(--muted)">— ' + esc(x.maestro) + '</span></li>'; }).join('') +
+        '</ul></div>';
+    }
+    if(d.capturasMasivas.length){
+      notas += '<div class="nota"><h3>Capturas en bloque</h3>' +
+        '<p style="margin:0;color:var(--ink-2)">Varias clases tecleadas de un jalón el mismo día.</p><ul>' +
+        d.capturasMasivas.map(function(x){ return '<li>' + esc(x.maestro) + ' — ' + x.n + ' registros el ' + esc(x.fecha) +
+          (x.sellada ? '' : ' <span style="color:var(--muted)">(sin sello: es la fecha de la fila, no se sabe cuándo se tecleó)</span>') +
+          '</li>'; }).join('') +
+        '</ul></div>';
+    }
+    if(d.sueltas.length){
+      notas += '<div class="nota"><h3>' + d.sueltas.length +
+        (d.sueltas.length === 1 ? ' registro' : ' registros') + ' sin materia válida</h3><ul>' +
+        d.sueltas.map(function(x){ return '<li>' + esc(x.fecha) + ' · clave «' + esc(x.clave) + '» — ' + esc(x.maestro) + '</li>'; }).join('') +
+        '</ul></div>';
+    }
+    $('notas').innerHTML = notas;
+    $('detalle').hidden = true;
+  }
+
+  function tile(et, n, u, pie, alerta){
+    return '<div class="kpi' + (alerta ? ' alerta' : '') + '"><div class="et">' + esc(et) + '</div>' +
+      '<div class="n">' + esc(n) + (u ? '<span>' + esc(u) + '</span>' : '') + '</div>' +
+      '<div class="pie">' + esc(pie || '') + '</div></div>';
+  }
+
+  function verCelda(gi, mi, ci, btn){
+    var m = datos.maestros[gi].materias[mi], c = m.celdas[ci], dia = datos.semana.dias[ci];
+    Array.prototype.forEach.call(document.querySelectorAll('.cel.sel'), function(x){ x.classList.remove('sel'); });
+    btn.classList.add('sel');
+    var cuerpo;
+    if(c.sesiones.length){
+      cuerpo = '<ul>' + c.sesiones.map(function(s){
+        var cuando = s.dias === null ? 'sin sello de captura — registro anterior a esta versión'
+          : s.dias === 0 ? 'registrada el mismo día'
+          : s.dias === 1 ? 'capturada al día siguiente'
+          : 'capturada ' + s.dias + ' días después';
+        return '<li>' + (s.n ? '<b>Sesión ' + esc(s.n) + '</b> · ' : '') + esc(s.tema || 'sin tema escrito') +
+          (s.cubrio ? ' <span>(¿cubrió el plan? ' + esc(s.cubrio) + ')</span>' : '') +
+          '<br><span>' + esc(cuando) + '</span></li>'; }).join('') + '</ul>' +
+        '<p style="margin:8px 0 0;font-size:13px;color:var(--ink-2)">' +
+        (c.asisT ? ('Asistencia: ' + c.asisP + ' de ' + c.asisT + ' alumnos') : 'Nadie pasó lista ese día.') + '</p>';
+    } else if(c.estado === 'falta'){
+      cuerpo = '<p style="margin:0">Tocaba clase y no hay nada en la bitácora.' +
+        (c.asisT ? ' Sí se pasó lista (' + c.asisP + ' de ' + c.asisT + '), así que la clase probablemente sí se dio y solo faltó registrarla.' : '') + '</p>';
+    } else if(c.estado === 'bloqueado'){
+      cuerpo = '<p style="margin:0">Sin clases: ' + esc(dia.sinClases) + '.</p>';
+    } else if(c.estado === 'porVenir'){
+      cuerpo = '<p style="margin:0">Todavía no llega ese día.</p>';
+    } else {
+      cuerpo = '<p style="margin:0">Según el horario, ese día no toca esta materia.</p>';
+    }
+    $('detalle').innerHTML = '<h3>' + esc(m.materia) + '</h3><div class="meta">' +
+      esc(dia.dia) + ' ' + esc(dia.etiqueta) + ' · ' + esc(m.maestro) +
+      (dia.medioDia ? ' · medio día (' + esc(dia.medioDia) + ')' : '') + '</div>' + cuerpo;
+    $('detalle').hidden = false;
+  }
+
+  // ── inicio ──────────────────────────────────────────
+  if(token){
+    $('panel').hidden = false;
+    api('reanudar', [token]).then(function(s){
+      escribir('ob_quien', s.maestro); arranca();
+    }).catch(function(e){
+      // Solo pedir el PIN otra vez si el servidor dijo que la sesión murió.
+      // Si lo que falló fue la red, el acceso se queda guardado.
+      if(/sesi[óo]n|venci|usuario|PIN/i.test(e.message || '')){ salir(); return; }
+      arranca();
+    });
+  } else {
+    abrirPuerta('');
+  }
+})();
+</script>
+
+</body>
+</html>
