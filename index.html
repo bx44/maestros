@@ -465,7 +465,7 @@ function $(id){ return document.getElementById(id); }
 // ================= CONEXIÓN CON EL SHEET =================
 // El URL y la clave viven en config.js, que no se reemplaza al actualizar.
 
-var VERSION_APP = 'v16';
+var VERSION_APP = 'v17';
 
 var OFFLINE = ['registrarSesion', 'registrarCalificaciones'];
 
@@ -565,12 +565,27 @@ function guardarSesion(m, t){
   try { window.localStorage.setItem('ob_maestro', m); window.localStorage.setItem('ob_token', t); } catch(e){}
 }
 function olvidarSesion(){
-  try { window.localStorage.removeItem('ob_token'); } catch(e){}
+  try {
+    window.localStorage.removeItem('ob_token');
+    window.localStorage.removeItem('ob_sesion');
+  } catch(e){}
+}
+/** Copia de la última sesión buena, para abrir la app aunque no haya señal. */
+function recordarMaterias(r){
+  try { window.localStorage.setItem('ob_sesion', JSON.stringify(r)); } catch(e){}
+}
+function sesionGuardada(){
+  try { return JSON.parse(window.localStorage.getItem('ob_sesion') || 'null'); } catch(e){ return null; }
+}
+/** ¿El servidor dijo que la sesión ya no sirve, o solo no hubo manera de preguntarle? */
+function esSesionMuerta(msg){
+  return /sesi[óo]n|venci|usuario|PIN/i.test(String(msg || ''));
 }
 
 function abrirApp(r){
   S.maestro = r.maestro; S.token = r.token; S.materias = r.materias;
   guardarSesion(r.maestro, r.token);
+  recordarMaterias(r);
   $('pantalla-entrar').classList.add('oculto');
   $('pantalla-app').classList.remove('oculto');
   $('hdr-maestro').textContent = r.maestro;
@@ -737,14 +752,27 @@ function intentarEntrar(m, p){
   }).entrar(m, p);
 }
 
-/** Reanuda con el token guardado; si ya no sirve, pide PIN otra vez. */
+/** Reanuda con el token guardado. Solo vuelve a pedir el PIN si el servidor
+ *  dice que la sesión murió; si lo que falló fue la red, abre con lo último
+ *  que se guardó en el celular y lo revisa cuando vuelva la señal. */
 function reanudarSesion(token){
   $('btn-entrar').disabled = true; $('btn-entrar').textContent = 'Entrando…';
   google.script.run.withSuccessHandler(function(r){
     terminaEntrada(); abrirApp(r);
   }).withFailureHandler(function(e){
-    terminaEntrada(); olvidarSesion(); $('inp-pin').value = '';
-    aviso('aviso-entrar','info', e.message);
+    terminaEntrada();
+    if(esSesionMuerta(e.message)){
+      olvidarSesion(); $('inp-pin').value = '';
+      aviso('aviso-entrar','info', e.message);
+      return;
+    }
+    var guardada = sesionGuardada();
+    if(guardada && guardada.token){
+      abrirApp(guardada);
+      aviso('aviso-clase','info','Abrí la app con lo último que tenía guardado. No pude conectar con el Sheet todavía.');
+      return;
+    }
+    aviso('aviso-entrar','err', e.message + ' Vuelve a intentar cuando tengas señal; tu acceso sigue guardado.');
   }).reanudar(token);
 }
 
