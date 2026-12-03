@@ -70,11 +70,13 @@
              font:700 11px/1 var(--cond); letter-spacing:.14em; text-transform:uppercase; color:var(--navy-line)}
   #hdr-materia{font:600 20px/1.25 var(--core); color:#fff; margin-top:16px}
   #hdr-maestro{display:block; font:400 13px/1.5 var(--tech); color:var(--navy-soft); margin-top:2px}
-  nav{display:flex; margin-top:14px}
+  nav{display:flex; margin-top:14px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+  nav::-webkit-scrollbar{display:none}
   nav button{
-    flex:1; background:transparent; border:0; border-bottom:2px solid transparent; cursor:pointer;
+    flex:1 0 auto; white-space:nowrap; background:transparent; border:0;
+    border-bottom:2px solid transparent; cursor:pointer;
     font:700 12px/1 var(--cond); letter-spacing:.12em; text-transform:uppercase;
-    color:var(--navy-soft); padding:14px 4px;
+    color:var(--navy-soft); padding:14px 9px;
   }
   nav button.on{color:#fff; border-bottom-color:var(--gold)}
 
@@ -248,6 +250,33 @@
   .tg.medio{background:var(--gold); color:#fff}
   .tg.con{background:var(--gris); color:var(--muted-2); border:1px solid var(--line)}
   .oculto{display:none}
+
+  /* Propuestas de clase */
+  .prop{border:1px solid var(--line); border-radius:2px; padding:10px 12px; margin-bottom:8px; background:#fff}
+  .prop b{display:block; font-size:14px; line-height:1.3}
+  .prop small{color:#777; font-size:12px}
+  .prop .quitar{float:right; border:0; background:none; color:#B03A2E; font:700 18px/1 sans-serif;
+    cursor:pointer; padding:0 2px; margin-left:8px}
+  .chip{display:inline-block; font:700 10px/1.6 var(--cond); letter-spacing:.09em; text-transform:uppercase;
+    border-radius:2px; padding:1px 7px; margin-right:6px}
+  .chip.pen{background:#FBEED5; color:#8A6629}
+  .chip.si{background:#DFF0E7; color:#2E7D5B}
+  .chip.no{background:#F8E0DC; color:#B03A2E}
+  #badge-aut{display:inline-block; min-width:16px; height:16px; border-radius:8px; vertical-align:1px;
+    background:var(--gold); color:#fff; font:700 10px/16px sans-serif; text-align:center; padding:0 4px; margin-left:5px}
+  .lote{border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:2px;
+    padding:12px 13px; margin-bottom:12px; background:#fff}
+  .lote h4{margin:0 0 2px; font-size:15px}
+  .lote .de{color:#777; font-size:12.5px; margin-bottom:8px}
+  .lote ol{margin:0 0 10px; padding-left:20px}
+  .lote li{margin-bottom:5px; font-size:14px}
+  .lote li span{display:block; color:#777; font-size:12px}
+  .lote .botones{display:flex; gap:8px}
+  .lote .botones button{flex:1; min-height:40px; border-radius:2px; cursor:pointer;
+    font:700 11px/1.2 var(--cond); letter-spacing:.1em; text-transform:uppercase}
+  .b-si{background:var(--navy); color:#fff; border:0}
+  .b-no{background:#fff; color:#B03A2E; border:1px solid #E6C4BE}
+  .nota-no{width:100%; margin-top:8px}
 </style>
 </head>
 <body>
@@ -295,6 +324,7 @@
       <button data-tab="calif">Calif.</button>
       <button data-tab="temario">Temario</button>
       <button data-tab="agenda">Agenda</button>
+      <button data-tab="autorizar" id="nav-autorizar" class="oculto">Autorizar<span id="badge-aut" class="oculto"></span></button>
     </nav>
   </header>
 
@@ -371,10 +401,19 @@
     </section>
 
     <!-- AGREGAR SESIÓN -->
+    <section id="tab-autorizar" class="oculto pila">
+      <div class="card">
+        <h3 id="aut-titulo">Clases por autorizar</h3>
+        <p class="muted" style="margin:2px 0 0" id="aut-sub">Lo que los maestros proponen para su temario.</p>
+      </div>
+      <div id="aviso-autorizar"></div>
+      <div id="lista-autorizar"><p class="vacio">Cargando…</p></div>
+    </section>
+
     <section id="tab-agregar" class="oculto pila">
       <div class="card">
-        <h3>Insertar una sesión</h3>
-        <p class="muted" style="margin:2px 0 12px">Para un repaso, un examen, o para completar un tema que no se alcanzó a dar.</p>
+        <h3 id="ag-titulo">Proponer una clase</h3>
+        <p class="muted" style="margin:2px 0 12px" id="ag-sub">La coordinación la revisa y entra al temario en cuanto la autorice.</p>
         <div class="campo">
           <label for="ag-donde">¿Dónde va?</label>
           <select id="ag-donde"></select>
@@ -394,9 +433,18 @@
         <div class="campo"><label for="ag-tarea">Tarea</label>
           <input id="ag-tarea" type="text" placeholder="Opcional"></div>
       </div>
+      <div id="pila-caja" class="card oculto" style="padding-bottom:4px">
+        <h3 style="margin-bottom:8px">En esta propuesta</h3>
+        <div id="pila-prop"></div>
+      </div>
       <div id="aviso-agregar"></div>
-      <button class="cta" id="btn-guardar-sesion">Insertar en el temario</button>
+      <button class="cta linea" id="btn-otra">Agregar otra clase a la propuesta</button>
+      <button class="cta" id="btn-guardar-sesion">Enviar a autorización</button>
       <button class="cta linea" id="btn-volver-clase2">Volver</button>
+      <div class="card" id="mis-prop-caja" style="margin-top:14px">
+        <h3 style="margin-bottom:8px">Lo que ya mandaste</h3>
+        <div id="mis-prop"><p class="vacio">Cargando…</p></div>
+      </div>
     </section>
 
     <section id="exito" class="oculto">
@@ -459,13 +507,13 @@
 </div>
 
 <script>
-var S = { maestro:'', materias:[], clave:'', datos:null, cubrio:'Sí', tab:'clase', asis:{}, enviando:false, forzar:false, sugerida:'', token:'', comoVan:null, solo:false, califSesion:0, califTarea:'', califFilas:{}, califTodas:[] };
+var S = { coordina:[], pendientes:0, pila:[], maestro:'', materias:[], clave:'', datos:null, cubrio:'Sí', tab:'clase', asis:{}, enviando:false, forzar:false, sugerida:'', token:'', comoVan:null, solo:false, califSesion:0, califTarea:'', califFilas:{}, califTodas:[] };
 
 function $(id){ return document.getElementById(id); }
 // ================= CONEXIÓN CON EL SHEET =================
 // El URL y la clave viven en config.js, que no se reemplaza al actualizar.
 
-var VERSION_APP = 'v17';
+var VERSION_APP = 'v18';
 
 var OFFLINE = ['registrarSesion', 'registrarCalificaciones'];
 
@@ -527,7 +575,7 @@ var google = { script: { run: (function crear(ok, err){
   var o = {};
   o.withSuccessHandler = function(f){ return crear(f, err); };
   o.withFailureHandler = function(f){ return crear(ok, f); };
-  ['listaMaestros','entrar','reanudar','cerrarSesion','datosMateria','registrarSesion','registrarCalificaciones','agenda','alumnosMateria','registrarAsistencia','ultimosRegistros','cargarRegistro','corregirRegistro','borrarRegistro','insertarSesion','detalleAlumno','califsDeSesion'].forEach(function(fn){
+  ['listaMaestros','entrar','reanudar','cerrarSesion','datosMateria','registrarSesion','registrarCalificaciones','agenda','alumnosMateria','registrarAsistencia','ultimosRegistros','cargarRegistro','corregirRegistro','borrarRegistro','insertarSesion','detalleAlumno','califsDeSesion','proponerSesiones','misPropuestas','porAutorizar','resolverPropuestas'].forEach(function(fn){
     o[fn] = function(){
       var args = Array.prototype.slice.call(arguments);
       api(fn, args).then(function(r){ if(ok) ok(r); }).catch(function(e){
@@ -584,8 +632,11 @@ function esSesionMuerta(msg){
 
 function abrirApp(r){
   S.maestro = r.maestro; S.token = r.token; S.materias = r.materias;
+  S.coordina = r.coordina || [];
+  S.pendientes = r.pendientes || 0;
   guardarSesion(r.maestro, r.token);
   recordarMaterias(r);
+  acomodarCoordinacion();
   $('pantalla-entrar').classList.add('oculto');
   $('pantalla-app').classList.remove('oculto');
   $('hdr-maestro').textContent = r.maestro;
@@ -811,15 +862,16 @@ Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b
     b.classList.add('on');
     S.tab = b.dataset.tab;
     $('exito').classList.add('oculto');
-    $('card-materia').classList.remove('oculto');
+    $('card-materia').classList.toggle('oculto', b.dataset.tab === 'autorizar');
     if(S.solo && S.tab==='calif') S.tab = 'clase';
-    ['clase','alumnos','calif','temario','agenda','corregir','agregar'].forEach(function(t){
+    ['clase','alumnos','calif','temario','agenda','corregir','agregar','autorizar'].forEach(function(t){
       $('tab-'+t).classList.toggle('oculto', t!==S.tab); });
     $('btn-guardar').textContent = S.tab==='calif' ? 'Guardar calificaciones' : 'Registrar sesión';
     document.querySelector('.barra').classList.toggle('oculto',
         S.tab==='temario' || S.tab==='agenda' || S.tab==='alumnos' ||
-        S.tab==='corregir' || S.tab==='agregar');
+        S.tab==='corregir' || S.tab==='agregar' || S.tab==='autorizar');
     if(S.tab==='alumnos') cargarComoVan();
+    if(S.tab==='autorizar') cargarAutorizar();
     if(S.tab==='calif') llenarSesionCalif($('sel-sesion-calif').value || $('sel-sesion').value);
     pintarBarra();
     window.scrollTo(0,0);
@@ -1055,10 +1107,11 @@ function pintarTemario(){
 // ═════════ Corregir un registro ═════════
 function irA(tab){
   S.tab = tab;
-  ['clase','alumnos','calif','temario','agenda','corregir','agregar'].forEach(function(t){
+  ['clase','alumnos','calif','temario','agenda','corregir','agregar','autorizar'].forEach(function(t){
     $('tab-'+t).classList.toggle('oculto', t!==tab); });
   document.querySelector('.barra').classList.toggle('oculto',
-    tab==='temario' || tab==='agenda' || tab==='alumnos' || tab==='corregir' || tab==='agregar');
+    tab==='temario' || tab==='agenda' || tab==='alumnos' || tab==='corregir' ||
+    tab==='agregar' || tab==='autorizar');
   window.scrollTo(0,0);
 }
 
@@ -1191,11 +1244,140 @@ function abrirEditor(fila){
 }
 
 // ═════════ Agregar una sesión ═════════
+/** Prende la pestaña de autorizar y ajusta los textos de la pantalla de proponer. */
+function acomodarCoordinacion(){
+  var coord = S.coordina.length > 0;
+  $('nav-autorizar').classList.toggle('oculto', !coord);
+  $('btn-agregar').textContent = coord ? 'Insertar sesión' : 'Proponer clases';
+  $('ag-titulo').textContent = coord ? 'Insertar una sesión' : 'Proponer clases';
+  $('ag-sub').textContent = coord
+    ? 'Para un repaso, un examen, o para completar un tema que no se alcanzó a dar. Entra al temario de inmediato.'
+    : 'Arma las clases que piensas dar. La coordinación las revisa y entran al temario en cuanto las autorice.';
+  $('btn-otra').classList.toggle('oculto', coord);
+  $('mis-prop-caja').classList.toggle('oculto', coord);
+  $('btn-guardar-sesion').textContent = coord ? 'Insertar en el temario' : 'Enviar a autorización';
+  if(coord) $('aut-sub').textContent = 'Lo que los maestros proponen para su temario · ' + S.coordina.join(' y ');
+  pintarBadge();
+}
+
+function pintarBadge(){
+  var b = $('badge-aut');
+  b.textContent = S.pendientes || '';
+  b.classList.toggle('oculto', !S.pendientes);
+}
+
 $('btn-agregar').onclick = function(){
   irA('agregar');
   aviso('aviso-agregar','','');
+  S.pila = [];
+  pintarPila();
   llenarDonde();
+  if(!S.coordina.length) cargarMisPropuestas();
 };
+
+// ---------- el maestro arma su propuesta ----------
+function camposProp(){
+  return { tema: $('ag-tema').value.trim(), objetivo: $('ag-objetivo').value.trim(),
+           material: $('ag-material').value.trim(), tarea: $('ag-tarea').value.trim() };
+}
+function limpiarCampos(){
+  ['ag-tema','ag-objetivo','ag-material','ag-tarea'].forEach(function(id){ $(id).value = ''; });
+}
+function pintarPila(){
+  $('pila-caja').classList.toggle('oculto', !S.pila.length);
+  $('pila-prop').innerHTML = S.pila.map(function(c, i){
+    return '<div class="prop"><button class="quitar" data-i="' + i + '" title="Quitar">&times;</button>' +
+           '<b>' + esc(c.tema) + '</b>' +
+           (c.objetivo ? '<small>' + esc(c.objetivo) + '</small>' : '') + '</div>';
+  }).join('');
+  Array.prototype.forEach.call($('pila-prop').querySelectorAll('.quitar'), function(b){
+    b.onclick = function(){ S.pila.splice(Number(b.dataset.i), 1); pintarPila(); };
+  });
+  $('btn-guardar-sesion').textContent = S.coordina.length ? 'Insertar en el temario'
+    : (S.pila.length ? 'Enviar ' + (S.pila.length + 1) + ' clases a autorización' : 'Enviar a autorización');
+}
+$('btn-otra').onclick = function(){
+  var c = camposProp();
+  if(!c.tema){ aviso('aviso-agregar','err','Escribe el tema antes de agregar otra.'); return; }
+  S.pila.push(c); limpiarCampos(); pintarPila();
+  aviso('aviso-agregar','ok','Agregada. Escribe la siguiente.');
+  $('ag-tema').focus();
+};
+
+function cargarMisPropuestas(){
+  $('mis-prop').innerHTML = '<p class="vacio">Cargando…</p>';
+  google.script.run.withSuccessHandler(function(lista){
+    if(!lista.length){ $('mis-prop').innerHTML = '<p class="vacio">Todavía no has mandado ninguna.</p>'; return; }
+    $('mis-prop').innerHTML = lista.map(function(p){
+      var chip = p.estado === 'Autorizada' ? '<span class="chip si">Autorizada</span>'
+               : p.estado === 'Rechazada' ? '<span class="chip no">Rechazada</span>'
+               : '<span class="chip pen">Pendiente</span>';
+      return '<div class="prop">' + chip + '<b>' + esc(p.tema) + '</b>' +
+        '<small>' + esc(p.materia) + ' · ' + esc(p.fecha) +
+        (p.estado === 'Autorizada' && p.sesion ? ' · quedó como sesión ' + p.sesion : '') +
+        (p.nota ? ' · «' + esc(p.nota) + '»' : '') + '</small></div>';
+    }).join('');
+  }).withFailureHandler(function(e){
+    $('mis-prop').innerHTML = '<p class="vacio">' + esc(e.message) + '</p>';
+  }).misPropuestas(S.token, S.clave);
+}
+
+// ---------- la coordinación revisa ----------
+function cargarAutorizar(){
+  $('lista-autorizar').innerHTML = '<p class="vacio">Cargando…</p>';
+  aviso('aviso-autorizar','','');
+  google.script.run.withSuccessHandler(function(d){
+    S.pendientes = d.total; pintarBadge();
+    if(!d.lotes.length){
+      $('lista-autorizar').innerHTML = '<p class="vacio">No hay nada por autorizar. Todo al corriente.</p>';
+      return;
+    }
+    $('lista-autorizar').innerHTML = d.lotes.map(function(l){
+      var donde = l.despues ? 'después de la sesión ' + l.despues : 'al principio del temario';
+      return '<div class="lote" data-lote="' + esc(l.lote) + '">' +
+        '<h4>' + esc(l.materia) + '</h4>' +
+        '<div class="de">' + esc(l.maestro) + ' · ' + esc(l.fecha) + ' · ' +
+        l.sesiones.length + (l.sesiones.length === 1 ? ' clase, ' : ' clases, ') + donde + '</div>' +
+        '<ol>' + l.sesiones.map(function(x){
+          return '<li>' + esc(x.tema) +
+            (x.objetivo ? '<span>Objetivo: ' + esc(x.objetivo) + '</span>' : '') +
+            (x.tarea ? '<span>Tarea: ' + esc(x.tarea) + '</span>' : '') + '</li>';
+        }).join('') + '</ol>' +
+        '<div class="botones"><button class="b-si">Autorizar</button>' +
+        '<button class="b-no">Rechazar</button></div>' +
+        '<input class="nota-no oculto" type="text" placeholder="¿Por qué? El maestro lo va a leer">' +
+        '</div>';
+    }).join('');
+    Array.prototype.forEach.call($('lista-autorizar').querySelectorAll('.lote'), function(caja){
+      var lote = caja.dataset.lote;
+      var nota = caja.querySelector('.nota-no');
+      caja.querySelector('.b-si').onclick = function(){ resolver(caja, lote, 'Autorizada', ''); };
+      caja.querySelector('.b-no').onclick = function(){
+        if(nota.classList.contains('oculto')){
+          nota.classList.remove('oculto'); nota.focus();
+          this.textContent = 'Confirmar rechazo';
+          return;
+        }
+        resolver(caja, lote, 'Rechazada', nota.value.trim());
+      };
+    });
+  }).withFailureHandler(function(e){
+    $('lista-autorizar').innerHTML = '<p class="vacio">' + esc(e.message) + '</p>';
+  }).porAutorizar(S.token);
+}
+
+function resolver(caja, lote, decision, nota){
+  Array.prototype.forEach.call(caja.querySelectorAll('button'), function(b){ b.disabled = true; });
+  google.script.run.withSuccessHandler(function(r){
+    S.pendientes = r.pendientes; pintarBadge();
+    aviso('aviso-autorizar', decision === 'Autorizada' ? 'ok' : 'info', r.mensaje);
+    cargarAutorizar();
+    if(S.clave) cargarMateria(S.clave);
+  }).withFailureHandler(function(e){
+    Array.prototype.forEach.call(caja.querySelectorAll('button'), function(b){ b.disabled = false; });
+    aviso('aviso-autorizar','err', e.message);
+  }).resolverPropuestas({ token:S.token, lote:lote, decision:decision, nota:nota });
+}
 
 /** Llena el selector de posición: después de cuál sesión va la nueva. */
 function llenarDonde(){
@@ -1231,24 +1413,43 @@ $('btn-continuacion').onclick = function(){
 };
 
 $('btn-guardar-sesion').onclick = function(){
-  var tema = $('ag-tema').value.trim();
-  if(!tema){ aviso('aviso-agregar','err','Ponle un tema a la sesión.'); return; }
-  var btn = this; btn.disabled = true; btn.textContent = 'Insertando…';
+  var btn = this, c = camposProp();
+  var lista = S.pila.slice();
+  if(c.tema) lista.push(c);
+  if(!lista.length){ aviso('aviso-agregar','err','Escribe el tema de la clase.'); return; }
+
+  btn.disabled = true;
+
+  if(S.coordina.length){
+    btn.textContent = 'Insertando…';
+    google.script.run.withSuccessHandler(function(r){
+      btn.disabled = false; pintarPila();
+      aviso('aviso-agregar','ok', r.mensaje);
+      limpiarCampos(); S.comoVan = null;
+      cargarMateria(S.clave);
+      setTimeout(llenarDonde, 900);
+    }).withFailureHandler(function(e){
+      btn.disabled = false; pintarPila();
+      aviso('aviso-agregar','err', e.message);
+    }).insertarSesion({
+      token:S.token, clave:S.clave, despues:Number($('ag-donde').value),
+      tema:lista[0].tema, objetivo:lista[0].objetivo,
+      material:lista[0].material, tarea:lista[0].tarea
+    });
+    return;
+  }
+
+  btn.textContent = 'Enviando…';
   google.script.run.withSuccessHandler(function(r){
-    btn.disabled = false; btn.textContent = 'Insertar en el temario';
+    btn.disabled = false;
+    S.pila = []; limpiarCampos(); pintarPila();
     aviso('aviso-agregar','ok', r.mensaje);
-    ['ag-tema','ag-objetivo','ag-material','ag-tarea'].forEach(function(id){ $(id).value = ''; });
-    S.comoVan = null;
-    cargarMateria(S.clave);
-    setTimeout(llenarDonde, 900);
+    cargarMisPropuestas();
   }).withFailureHandler(function(e){
-    btn.disabled = false; btn.textContent = 'Insertar en el temario';
+    btn.disabled = false; pintarPila();
     aviso('aviso-agregar','err', e.message);
-  }).insertarSesion({
-    token:S.token, clave:S.clave, despues:Number($('ag-donde').value), tema:tema,
-    objetivo:$('ag-objetivo').value.trim(),
-    material:$('ag-material').value.trim(),
-    tarea:$('ag-tarea').value.trim()
+  }).proponerSesiones({
+    token:S.token, clave:S.clave, despues:Number($('ag-donde').value), sesiones:lista
   });
 };
 
